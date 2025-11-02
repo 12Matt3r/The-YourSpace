@@ -44,59 +44,45 @@ export default function AIAssistantChat({ onClose }: AIAssistantChatProps) {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
 
     try {
       // Build context from conversation history
       const conversationContext = messages
-        .slice(-5) // Last 5 messages for context
+        .slice(-4) // Last 4 messages for context
         .map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
         .join('\n');
 
-      const systemPrompt = `You are a helpful AI Learning Assistant for YourSpace, a creative learning platform. Help users with:
+      // Create the full prompt with context
+      const fullPrompt = `You are a helpful AI Learning Assistant for YourSpace, a creative learning platform. Help users with:
 - Course recommendations for creative skills (3D modeling, animation, game design, music production, etc.)
-- Learning path guidance
-- Study tips and motivation
+- Learning path guidance and career advice
+- Study tips, motivation, and learning strategies
 - Questions about creative fields and skills
 - Workshop and mentorship suggestions
 
-Keep responses concise, helpful, and encouraging. Be friendly and supportive.
+Keep responses concise (2-4 sentences), helpful, and encouraging. Be friendly and supportive.
 
-Previous conversation:
-${conversationContext}
+${conversationContext ? `Previous conversation:\n${conversationContext}\n\n` : ''}User: ${currentInput}
+Assistant:`;
 
-User's current question: ${input}`;
-
-      const response = await fetch('https://text.pollinations.ai/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: 'system',
-              content: systemPrompt
-            },
-            {
-              role: 'user',
-              content: input
-            }
-          ],
-          model: 'openai'
-        }),
+      // Use Pollinations AI with GET request
+      const encodedPrompt = encodeURIComponent(fullPrompt);
+      const response = await fetch(`https://text.pollinations.ai/${encodedPrompt}`, {
+        method: 'GET',
       });
 
       if (!response.ok) {
-        throw new Error('Failed to get response');
+        throw new Error(`API returned ${response.status}`);
       }
 
       const aiResponse = await response.text();
 
       const assistantMessage: Message = {
         role: 'assistant',
-        content: aiResponse || "I'm having trouble responding right now. Please try again.",
+        content: aiResponse.trim() || "I'm having trouble responding right now. Please try again.",
         timestamp: new Date(),
       };
 

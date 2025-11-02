@@ -6,6 +6,7 @@ import { BookOpen, CheckCircle, Clock, ArrowLeft, Play, Lock } from 'lucide-reac
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import CheckoutForm from '@/components/CheckoutForm';
+// @ts-ignore - ReactPlayer types issue
 import ReactPlayer from 'react-player';
 
 const stripePromise = loadStripe('pk_test_51QRjwRBiIgdG1u1D7Z5rQQNJo9wF0PEo6ZYxqJhR9KWjZw3qPHPz8TG8vKXnY4eqNbJLQKjNfVHhJmLpQrStTnRt00wYxKjNfV');
@@ -315,17 +316,12 @@ export function CourseDetailPage() {
                   <div className="aspect-video bg-black rounded-lg overflow-hidden">
                     {currentLesson.content?.videoUrl ? (
                       <ReactPlayer
-                        url={currentLesson.content.videoUrl}
-                        controls
-                        width="100%"
-                        height="100%"
-                        config={{
-                          file: {
-                            attributes: {
-                              controlsList: 'nodownload',
-                            },
-                          },
-                        }}
+                        {...({
+                          url: currentLesson.content.videoUrl,
+                          controls: true,
+                          width: '100%',
+                          height: '100%',
+                        } as any)}
                       />
                     ) : (
                       <div className="h-full flex items-center justify-center">
